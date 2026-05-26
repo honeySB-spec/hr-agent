@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraHR - Multi-Agent Candidate Screening</title>
+    <meta name="description" content="AI-driven sequential HR screening tool powered by CrewAI and Gemini.">
+    <!-- Premium Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Background Ambient Glow Orbs -->
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+    <div class="glow-orb orb-3"></div>
+
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo-area">
+                <div class="logo-icon">✦</div>
+                <div class="logo-text">Aura<span>HR</span></div>
+            </div>
+            <p class="tagline">Sequential Multi-Agent Screening Crew</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-layout">
+            <!-- Left Panel: Inputs -->
+            <section class="panel glass-card input-panel">
+                <div class="panel-header">
+                    <h2>Candidate & Role Parameters</h2>
+                    <p>Provide the evaluation inputs for the AI agent crew.</p>
+                </div>
+
+                <form id="screeningForm" class="screening-form">
+                    <!-- Job Description Input -->
+                    <div class="form-group">
+                        <label for="jobDescription">Job Description</label>
+                        <textarea 
+                            id="jobDescription" 
+                            name="job_description" 
+                            placeholder="Paste the target job description or requirements here..." 
+                            required
+                        ></textarea>
+                    </div>
+
+                    <!-- File Drop / Upload Zone -->
+                    <div class="form-group">
+                        <label>Candidate Resume</label>
+                        <div id="dropZone" class="drop-zone">
+                            <input 
+                                type="file" 
+                                id="resumeFile" 
+                                name="resume_file" 
+                                accept=".pdf,.txt" 
+                                class="file-input"
+                            >
+                            <div class="drop-zone-content">
+                                <div class="upload-icon">
+                                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M12 16V8M12 8L9 11M12 8L15 11" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                        <path d="M3 15V16C3 17.0609 3.42143 18.0783 4.17157 18.8284C4.92172 19.5786 5.93913 20 7 20H17C18.0609 20 19.0783 19.5786 19.8284 18.8284C20.5786 18.0783 21 17.0609 21 16V15" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                                    </svg>
+                                </div>
+                                <p class="primary-text">Drag & drop resume PDF or TXT here</p>
+                                <p class="secondary-text">or <span class="browse-link">browse files</span></p>
+                            </div>
+                        </div>
+                        <div id="fileInfo" class="file-info hidden">
+                            <span class="file-icon">📄</span>
+                            <span id="fileName" class="file-name">filename.pdf</span>
+                            <button type="button" id="removeFileBtn" class="remove-file-btn" aria-label="Remove file">×</button>
+                        </div>
+                    </div>
+
+                    <!-- Text Toggle Option (Fallback) -->
+                    <div class="text-toggle-container">
+                        <button type="button" id="toggleTextInput" class="text-toggle-btn">
+                            <span>Or paste resume as plain text</span>
+                            <span class="chevron">▼</span>
+                        </button>
+                        <div id="textInputContainer" class="text-input-container hidden">
+                            <textarea 
+                                id="resumeText" 
+                                name="resume_text" 
+                                placeholder="Paste the candidate resume contents directly..."
+                            ></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <button type="submit" id="analyzeBtn" class="action-btn">
+                        <span>Deploy Screening Crew</span>
+                        <div class="btn-glow"></div>
+                    </button>
+                </form>
+            </section>
+
+            <!-- Right Panel: Results & Processing -->
+            <section class="panel glass-card results-panel" id="resultsPanel">
+                <!-- State 1: Placeholder/Empty State -->
+                <div id="statePlaceholder" class="state-container active flex-center">
+                    <div class="placeholder-content">
+                        <div class="pulse-icon">✧</div>
+                        <h3>Await Screening Deployment</h3>
+                        <p>Fill out the job description and candidate resume details on the left, then click <strong>Deploy Screening Crew</strong> to trigger the multi-agent sequential evaluation.</p>
+                    </div>
+                </div>
+
+                <!-- State 2: Processing/Loading State -->
+                <div id="stateLoading" class="state-container flex-center">
+                    <div class="loading-content">
+                        <div class="shimmer-scanner"></div>
+                        <h3 class="processing-title">Screening in Progress</h3>
+                        <p class="processing-subtitle">The agents are analyzing inputs, running sequential evaluations, and producing recommendations...</p>
+
+                        <!-- Multi-step pipeline tracker -->
+                        <div class="pipeline-tracker">
+                            <div class="pipeline-step" id="step-parsing">
+                                <div class="step-icon spinner"></div>
+                                <div class="step-info">
+                                    <h4>Step 1: Document Processing</h4>
+                                    <p>Extracting resume text via Gemini Document Analysis API...</p>
+                                </div>
+                            </div>
+                            <div class="pipeline-step" id="step-screening">
+                                <div class="step-icon pending"></div>
+                                <div class="step-info">
+                                    <h4>Step 2: Recruiter Screening</h4>
+                                    <p>Senior Recruiter agent evaluating candidate strengths and gaps...</p>
+                                </div>
+                            </div>
+                            <div class="pipeline-step" id="step-recommendation">
+                                <div class="step-icon pending"></div>
+                                <div class="step-info">
+                                    <h4>Step 3: Final Decision</h4>
+                                    <p>Hiring Manager agent making the final interview recommendation...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Progress Bar -->
+                        <div class="progress-bar-container">
+                            <div id="progressBar" class="progress-bar"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- State 3: Results Rendered State -->
+                <div id="stateResults" class="state-container">
+                    <div class="results-header">
+                        <h2>Evaluation Output</h2>
+                        <div id="recommendationBadge" class="recommendation-badge">Proceed</div>
+                    </div>
+
+                    <div class="tabs">
+                        <button class="tab-btn active" data-tab="recruiter-results">Crew Recommendation</button>
+                        <button class="tab-btn" data-tab="parsed-resume">Extracted Resume</button>
+                    </div>
+
+                    <div class="tab-content active" id="recruiter-results">
+                        <div class="card-glow"></div>
+                        <div id="evaluationOutputText" class="markdown-body">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <div class="tab-content" id="parsed-resume">
+                        <div class="resume-preview-box">
+                            <pre id="resumePreviewText"></pre>
+                        </div>
+                    </div>
+
+                    <div class="results-actions">
+                        <button id="resetBtn" class="reset-btn">Analyze New Candidate</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Footer -->
+        <footer class="app-footer">
+            <p>&copy; 2026 AuraHR Agent. Crafted using CrewAI and Gemini 3.5 Flash.</p>
+        </footer>
+    </div>
+    <script src="app.js"></script>
+</body>
+</html>
